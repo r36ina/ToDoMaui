@@ -1,0 +1,101 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:ToDoMaui.ViewModels"
+             xmlns:model="clr-namespace:ToDoMaui.Models"
+             x:Class="ToDoMaui.MainPage">
+
+    <ContentPage.BindingContext>
+        <viewmodel:TodoViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto, Auto, *" BackgroundColor="White">
+
+        <Grid Grid.Row="0" BackgroundColor="#5B6FBF" Padding="0, 10">
+            <Label Text="Todo List"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalOptions="Center"/>
+        </Grid>
+
+        <Border Grid.Row="1" 
+                Margin="20"
+                BackgroundColor="#F5F5F5"
+                StrokeThickness="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="30"/>
+            </Border.StrokeShape>
+
+            <Grid ColumnDefinitions="*,Auto">
+                <Entry Grid.Column="0"
+                   Placeholder="add your task here"
+                   FontSize="14"
+                   TextColor="#333333"
+                   PlaceholderColor="#AAAAAA"
+                   Margin="15, 5"
+                   Text="{Binding NewTodoTitle}"/>
+
+                <Button Grid.Column="1"
+                    Text="Add Todo"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    BackgroundColor="#FF6B6B"
+                    TextColor="White"
+                    CornerRadius="25"
+                    Command="{Binding AddTodoCommand}">
+                </Button>
+            </Grid>
+        </Border>
+
+        <ScrollView Grid.Row="2" Margin="20, 0">
+            <CollectionView ItemsSource="{Binding Todos}">
+                <CollectionView.EmptyView>
+                    <Label Text="List is empty" 
+                           TextColor="Gray"
+                           FontSize="14"/>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:Todo">
+                        <Grid ColumnDefinitions="Auto,*,Auto" 
+                              ColumnSpacing="10"
+                              Padding="15, 5"
+                              Margin="0,5">
+
+                            <CheckBox Grid.Column="0"
+                                      IsChecked="{Binding IsCompleted}"
+                                      Color="#FF6B6B"
+                                      VerticalOptions="Center">
+                            </CheckBox>
+
+                            <Label Grid.Column="1"
+                                   Text="{Binding Title}"
+                                   FontSize="16"
+                                   VerticalOptions="Center"
+                                   TextColor="#333333">
+
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                        <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                        <Setter Property="TextColor" Value="Gray"/>
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <Button Grid.Column="2"
+                                    Text="✕"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    TextColor="#333333"
+                                    Padding="0"
+                                    Background="White"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:TodoViewModel}}, Path=DeleteTodoCommand}"
+                                    CommandParameter="{Binding .}"/>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </ScrollView>
+    </Grid>
+</ContentPage>
